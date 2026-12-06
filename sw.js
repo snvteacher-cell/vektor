@@ -1,8 +1,8 @@
 /* © Сидорчук Н.В., 2026. «Вектор у кишені». Усі права захищені.
    Офлайн-режим: після першого відкриття з інтернетом усі 12 тренажерів зберігаються на пристрої.
    Сторінки щоразу тихо оновлюються з мережі, тож нові версії підтягуються самі. */
-const CACHE = "vk-site-1";
-const CORE = ["./", "./index.html", "./fonts.css", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+const CACHE = "vk-site-4";
+const CORE = ["./", "./index.html", "./fonts.css", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./img/hero.webp", "./img/logo.webp"];
 const LESSONS = Array.from({length: 12}, (_, i) => `./m${i + 1}/index.html`);
 const key = u => { const x = new URL(u, self.registration.scope); x.search = ""; x.hash = ""; if (x.pathname.endsWith("/")) x.pathname += "index.html"; return x.href; };
 async function saveLessons() {
