@@ -1,7 +1,8 @@
 /* © Сидорчук Н.В., 2026. «Вектор у кишені». Усі права захищені.
    Офлайн-режим: після першого відкриття з інтернетом усі 12 тренажерів зберігаються на пристрої.
+   Сторінки вчителя й дошки НЕ зберігаються — відкриваються лише з інтернетом.
    Сторінки щоразу тихо оновлюються з мережі, тож нові версії підтягуються самі. */
-const CACHE = "vk-site-4";
+const CACHE = "vk-site-6";
 const CORE = ["./", "./index.html", "./fonts.css", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./img/hero.webp", "./img/logo.webp"];
 const LESSONS = Array.from({length: 12}, (_, i) => `./m${i + 1}/index.html`);
 const key = u => { const x = new URL(u, self.registration.scope); x.search = ""; x.hash = ""; if (x.pathname.endsWith("/")) x.pathname += "index.html"; return x.href; };
@@ -14,12 +15,13 @@ async function saveLessons() {
   }
 }
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => fetch(u, {cache: "no-cache"}).then(r => r.ok && c.put(key(u), r)).catch(() => {})))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("vk-site-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(saveLessons)); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("vk-site-") && k !== CACHE).map(k => caches.delete(k)))).then(() => caches.open(CACHE)).then(c => c.keys().then(ks => Promise.all(ks.filter(q => q.url.includes("/vchytel/")).map(q => c.delete(q))))).then(() => self.clients.claim()).then(saveLessons)); });
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;                    /* надсилання результатів (POST) не чіпаємо */
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;          /* таблиця Google — завжди напряму */
+  if (u.pathname.includes("/vchytel/")) return;      /* сторінки вчителя й дошки не зберігаємо — лише з інтернету */
   const k = key(r.url);
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(k);
